@@ -1,0 +1,39 @@
+digraph Artifacts {
+  graph [rankdir=LR, fontname="Liberation Serif", fontsize=22, labelloc=t, nodesep=0.35, ranksep=1.3, pad=0.3, compound=true,
+         label=<<B>Діаграма артефактів системи автоматизації роботи магазину</B>>];
+  node  [fontname="Liberation Serif", fontsize=14, shape=note, style="filled", fillcolor="#e3eefc:#c9ddf7", gradientangle=270, color="#3b78c3", penwidth=1.6, margin="0.2,0.1"];
+  edge  [fontname="Liberation Serif", fontsize=13, color="#333333", style=dashed, arrowhead=open];
+
+  subgraph cluster_src { label="Вихідний код"; style="rounded,dashed"; color="#888888"; fontname="Liberation Serif"; fontsize=15;
+    csproj [label=<«source»<BR/><B>StoreSystem.csproj</B>>];
+    program [label=<«source»<BR/><B>Program.cs</B>>];
+    ui [label=<«source»<BR/><B>UI/*.cs</B>>];
+    uc [label=<«source»<BR/><B>UseCases/*.cs</B>>];
+    svc [label=<«source»<BR/><B>Services/*.cs</B>>];
+    abs [label=<«source»<BR/><B>Abstractions/*.cs</B>>];
+    mod [label=<«source»<BR/><B>Models/**/*.cs</B>>];
+    rules [label=<«source»<BR/><B>Rules/*.cs</B>>];
+    data [label=<«source»<BR/><B>Data/*.cs</B>>];
+    infra [label=<«source»<BR/><B>Infrastructure/*.cs</B>>];
+  }
+
+  subgraph cluster_build { label="Збірка (dotnet publish)"; style="rounded,dashed"; color="#888888"; fontname="Liberation Serif"; fontsize=15;
+    dll [label=<«executable»<BR/><B>StoreSystem.dll</B>>, fillcolor="#f3ecd2:#e6d9a8", color="#a08a2c"];
+    deps [label=<«generated»<BR/><B>StoreSystem.deps.json</B>>];
+    rt [label=<«generated»<BR/><B>StoreSystem.runtimeconfig.json</B>>];
+    cfg [label=<«configuration»<BR/><B>appsettings.json</B>>, fillcolor="#e9f2dc:#d6e6bd", color="#6a9a2f"];
+  }
+
+  subgraph cluster_run { label="Файли, які створює програма під час роботи"; style="rounded,dashed"; color="#888888"; fontname="Liberation Serif"; fontsize=15;
+    json [label=<«data»<BR/><B>data/store-data.json</B>>, fillcolor="#fbe9e7:#f4cfca", color="#c0504d"];
+    logf [label=<«log»<BR/><B>data/audit.log</B>>, fillcolor="#fbe9e7:#f4cfca", color="#c0504d"];
+  }
+
+  abs -> dll [ltail=cluster_src, label="«compile»"];
+  csproj -> deps [label="«generate»", style=dotted];
+  csproj -> rt [style=dotted];
+  csproj -> cfg [label="«copy»", style=dotted];
+  dll -> cfg [label="«read»"];
+  dll -> json [label="«read, write»"];
+  dll -> logf [label="«append»"];
+}

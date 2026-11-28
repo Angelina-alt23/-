@@ -1,0 +1,40 @@
+digraph Deployment {
+  graph [rankdir=TB, fontname="Liberation Serif", fontsize=22, labelloc=t, nodesep=0.8, ranksep=0.9, pad=0.3, compound=true,
+         label=<<B>Діаграма розгортання системи автоматизації роботи магазину</B>>];
+  node  [fontname="Liberation Serif", fontsize=14, shape=note, style="filled", fillcolor="#e3eefc:#c9ddf7", gradientangle=270, color="#3b78c3", penwidth=1.6, margin="0.2,0.1"];
+  edge  [fontname="Liberation Serif", fontsize=13, color="#222222", arrowhead=open];
+
+  user [shape=plaintext, style="", label=<<B>Співробітник</B>>, image="", fontsize=16];
+
+  subgraph cluster_pc {
+    label=<«device»<BR/><B>Комп'ютер співробітника</B><BR/><FONT POINT-SIZE="12">Windows / Linux / macOS</FONT>>;
+    style="filled"; fillcolor="#f7f7f7"; color="#444444"; penwidth=2; labelloc=b; fontname="Liberation Serif"; fontsize=16;
+
+    subgraph cluster_term {
+      labelloc=t; label=<«execution environment»<BR/><B>Консоль (термінал)</B>>; style="filled"; fillcolor="#fffbe8"; color="#a08a2c"; penwidth=1.6; fontname="Liberation Serif"; fontsize=15;
+      term [label=<<B>stdin / stdout</B><BR/>меню, UTF-8>, shape=box, style="rounded,filled", fillcolor="#fffbe8", color="#a08a2c"];
+    }
+
+    subgraph cluster_net {
+      labelloc=t; label=<«execution environment»<BR/><B>.NET 8 Runtime</B><BR/><FONT POINT-SIZE="12">dotnet StoreSystem.dll [demo]</FONT>>; style="filled"; fillcolor="#eef4fd"; color="#3b78c3"; penwidth=1.6; fontname="Liberation Serif"; fontsize=15;
+      dll [label=<«executable»<BR/><B>StoreSystem.dll</B>>, fillcolor="#f3ecd2:#e6d9a8", color="#a08a2c"];
+      deps [label=<«generated»<BR/><B>StoreSystem.deps.json</B>>];
+      rt [label=<«generated»<BR/><B>StoreSystem.runtimeconfig.json</B>>];
+      cfg [label=<«configuration»<BR/><B>appsettings.json</B>>, fillcolor="#e9f2dc:#d6e6bd", color="#6a9a2f"];
+    }
+
+    subgraph cluster_fs {
+      labelloc=t; label=<«file system»<BR/><B>каталог data/</B>>; style="filled"; fillcolor="#fdf1ef"; color="#c0504d"; penwidth=1.6; fontname="Liberation Serif"; fontsize=15;
+      json [label=<«data»<BR/><B>store-data.json</B>>, fillcolor="#fbe9e7:#f4cfca", color="#c0504d"];
+      logf [label=<«log»<BR/><B>audit.log</B>>, fillcolor="#fbe9e7:#f4cfca", color="#c0504d"];
+    }
+  }
+
+  user -> term [label="клавіатура, екран", dir=both];
+  term -> dll [label="ввід / вивід", dir=both];
+  dll -> cfg [label="читання", constraint=false];
+  dll -> json [label="читання, запис (JSON)"];
+  dll -> logf [label="додавання рядків"];
+  dll -> deps [style=invis];
+  dll -> rt [style=invis];
+}
